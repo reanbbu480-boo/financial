@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TradingView Pro-Terminal Hub</title>
+    <style>
+        :root {
+            --bg-dark: #090d14;
+            --bg-sidebar: #131722;
+            --bg-card: #1c2030;
+            --border-tv: #2a2e39;
+            --tv-blue: #2962ff;
+            --tv-green: #089981;
+            --text-heading: #ffffff;
+            --text-body: #d1d4dc;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-dark);
+            color: var(--text-body);
+            font-family: -apple-system, BlinkMacSystemFont, "Trebuchet MS", Roboto, sans-serif;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar Navigation Layout */
+        .sidebar {
+            width: 280px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-tv);
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+        }
+
+        .sidebar-brand {
+            padding: 20px;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-heading);
+            border-bottom: 1px solid var(--border-tv);
+            letter-spacing: -0.5px;
+        }
+
+        .sidebar-brand span { color: var(--tv-blue); }
+
+        .ticker-list {
+            overflow-y: auto;
+            flex-grow: 1;
+            padding: 10px 0;
+        }
+
+        .ticker-item {
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .ticker-item:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .ticker-item.active {
+            background-color: #1e222d;
+            border-left-color: var(--tv-blue);
+        }
+
+        .symbol-code {
+            font-weight: 700;
+            color: var(--text-heading);
+            font-size: 14px;
+        }
+
+        .symbol-name {
+            font-size: 12px;
+            color: #787b86;
+            margin-top: 2px;
+        }
+
+        /* Main Display Workspace */
+        .workspace {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .workspace-header {
+            background-color: var(--bg-sidebar);
+            border-bottom: 1px solid var(--border-tv);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .workspace-header h2 {
+            margin: 0;
+            font-size: 20px;
+            color: var(--text-heading);
+        }
+
+        .container {
+            padding: 30px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: calc(100% - 60px);
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .grid-half {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+
+        /* Institutional Pro Cards */
+        .tv-card {
+            background-color: var(--bg-sidebar);
+            border: 1px solid var(--border-tv);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+        }
+
+        .tv-card-header {
+            background-color: #1c2030;
+            padding: 12px 20px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-heading);
+            border-bottom: 1px solid var(--border-tv);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .frame-stats { height: 160px; width: 100%; border: none; }
+        .frame-sheets { height: 500px; width: 100%; border: none; }
+        .frame-charts { height: 450px; width: 100%; border: none; }
+
+        .private-fallback {
+            padding: 60px;
+            text-align: center;
+            background-color: var(--bg-sidebar);
+            border: 1px dashed var(--border-tv);
+            border-radius: 8px;
+            margin-top: 50px;
+        }
+        .private-fallback h3 { color: var(--text-heading); margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-brand">Trading<span>View</span> Hub</div>
+        <div class="ticker-list" id="tickerList">
+            </div>
+    </div>
+
+    <div class="workspace">
+        <div class="workspace-header">
+            <h2 id="currentCompanyName">Apple Inc.</h2>
+            <div style="font-size: 13px; color: var(--tv-green); font-weight: bold;">● ANALYSIS LINKED</div>
+        </div>
+
+        <div class="container" id="terminalWorkspace">
+            <div class="tv-card">
+                <div class="tv-card-header">Live Valuation Summary & Overview Profile</div>
+                <div id="statWidgetContainer" class="frame-stats"></div>
+            </div>
+
+            <div class="tv-card">
+                <div class="tv-card-header">Financial Explorer (Statement Data, Revenue, and Dividends)</div>
+                <div id="statementWidgetContainer" class="frame-sheets"></div>
+            </div>
+
+            <div class="tv-card">
+                <div class="tv-card-header">Quarterly Fundamental Chart (Free Cash Flow / EPS Focus)</div>
+                <div class="frame-charts">
+                    <iframe id="fundamentalChartIframe" src="" allowfullscreen></iframe>
+                </div>
+            </div>
+        </div>
+        
+        <div class="container" id="privateFallbackWorkspace" style="display: none;">
+            <div class="private-fallback">
+                <h3>SpaceX (Space Exploration Technologies Corp.)</h3>
+                <p>SpaceX is privately held. Standard real-time public market financial widgets (SEC filing parameters for Balance Sheet, Revenue margins, EPS plots) are locked due to private regulatory structures.</p>
+            </div>
+        </div>
+    </div>
+
+    <script type="text/javascript">
+        // Core Structured Terminal Asset Matrix
+        const stockData = [
+            { id: "AAPL", name: "Apple Inc.", market: "us", ticker: "NASDAQ:AAPL" },
+            { id: "MSFT", name: "Microsoft Corporation", market: "us", ticker: "NASDAQ:MSFT" },
+            { id: "NVDA", name: "NVIDIA Corporation", market: "us", ticker: "NASDAQ:NVDA" },
+            { id: "DELL", name: "Dell Technologies", market: "us", ticker: "NYSE:DELL" },
+            { id: "WDC", name: "SanDisk (Western Digital)", market: "us", ticker: "NASDAQ:WDC" },
+            { id: "TSLA", name: "Tesla, Inc.", market: "us", ticker: "NASDAQ:TSLA" },
+            { id: "SPACEX", name: "SpaceX", market: "private", ticker: "PRIVATE" },
+            { id: "INTC", name: "Intel Corporation", market: "us", ticker: "NASDAQ:INTC" },
+            { id: "AMD", name: "Advanced Micro Devices", market: "us", ticker: "NASDAQ:AMD" },
+            { id: "QCOM", name: "Qualcomm (Snapdragon)", market: "us", ticker: "NASDAQ:QCOM" },
+            { id: "GOOGL", name: "Alphabet (Google)", market: "us", ticker: "NASDAQ:GOOGL" },
+            { id: "TM", name: "Toyota Motor Corp", market: "us", ticker: "NYSE:TM" },
+            { id: "AMZN", name: "Amazon.com, Inc.", market: "us", ticker: "NASDAQ:AMZN" },
+            { id: "005930", name: "Samsung Electronics", market: "kr", ticker: "KRX:005930" }
+        ];
+
+        let activeId = "AAPL";
+
+        function buildSidebar() {
+            const listContainer = document.getElementById("tickerList");
+            listContainer.innerHTML = "";
+            stockData.forEach(item => {
+                const row = document.createElement("div");
+                row.className = `ticker-item ${item.id === activeId ? 'active' : ''}`;
+                row.onclick = () => selectTicker(item.id);
+                row.innerHTML = `
+                    <div>
+                        <div class="symbol-code">${item.id === '005930' ? 'SAMSUNG' : item.id}</div>
+                        <div class="symbol-name">${item.name}</div>
+                    </div>
+                `;
+                listContainer.appendChild(row);
+            });
+        }
+
+        function selectTicker(id) {
+            activeId = id;
+            buildSidebar();
+            const asset = stockData.find(item => item.id === id);
+            document.getElementById("currentCompanyName").innerText = asset.name;
+
+            if (asset.market === "private") {
+                document.getElementById("terminalWorkspace").style.display = "none";
+                document.getElementById("privateFallbackWorkspace").style.display = "block";
+                return;
+            }
+
+            document.getElementById("terminalWorkspace").style.display = "flex";
+            document.getElementById("privateFallbackWorkspace").style.display = "none";
+
+            // 1. Reload Profile Stat Widget via structural script execution
+            const statContainer = document.getElementById("statWidgetContainer");
+            statContainer.innerHTML = ""; 
+            const statScript = document.createElement("script");
+            statScript.type = "text/javascript";
+            statScript.src = "https://s3.tradingview.com/external-embedding/embed-widget-symbol-info.js";
+            statScript.async = true;
+            statScript.innerHTML = JSON.stringify({
+                "symbol": asset.ticker, "width": "100%", "height": "100%",
+                "locale": "en", "colorTheme": "dark", "isTransparent": true
+            });
+            statContainer.appendChild(statScript);
+
+            // 2. Reload Multi-Tab Statements Widget (Revenue, Income, Dividend Rows)
+            const sheetContainer = document.getElementById("statementWidgetContainer");
+            sheetContainer.innerHTML = "";
+            const sheetScript = document.createElement("script");
+            sheetScript.type = "text/javascript";
+            sheetScript.src = "https://s3.tradingview.com/external-embedding/embed-widget-financials.js";
+            sheetScript.async = true;
+            sheetScript.innerHTML = JSON.stringify({
+                "symbol": asset.ticker, "colorTheme": "dark", "isTransparent": true,
+                "displayMode": "regular", "width": "100%", "height": "100%",
+                "locale": "en", "market": asset.market, "category": "income-statement"
+            });
+            sheetContainer.appendChild(sheetScript);
+
+            // 3. Inject Primary Fundamental Graph Canvas Frame mapping target parameters (FCF and EPS)
+            const encodedTicker = encodeURIComponent(asset.ticker);
+            const targetUrl = `https://s.tradingview.com/widgetembed/?symbol=${encodedTicker}&interval=M&hidesidetoolbar=1&symboledit=0&saveimage=1&toolbarbg=131722&studies=%5B%7B%22id%22%3A%22Financials%40tv-basicstudies%22%2C%22inputs%22%3A%7B%22seriesId%22%3A%22free_cash_flow%22%2C%22period%22%3A%22FQ%22%7D%7D%5D&theme=dark&style=3&timezone=Etc%2FUTC&locale=en`;
+            document.getElementById("fundamentalChartIframe").src = targetUrl;
+        }
+
+        // Initialize App on Document Ready State
+        buildSidebar();
+        selectTicker("AAPL");
+    </script>
+</body>
+</html>
